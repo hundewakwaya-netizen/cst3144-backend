@@ -50,14 +50,31 @@ app.get("/lessons", async (req, res) => {
 // ============================
 
 app.post("/orders", async (req, res) => {
+    const order = req.body;
+
+    // Check if request body exists and has required fields
+    if (
+        !order ||
+        !order.name || 
+        !order.phone || 
+        !order.cart || 
+        !Array.isArray(order.cart) ||
+        order.cart.length === 0
+    ) {
+        return res.status(400).json({
+            error: "Invalid order: name, phone, and cart items are required."
+        });
+    }
+
     try {
-        const order = req.body;
         await ordersCollection.insertOne(order);
-        res.json({ message: "Order saved" });
+        res.json({ message: "Order saved successfully." });
     } catch (error) {
-        res.status(500).send("Error saving order");
+        console.error("Error saving order:", error);
+        res.status(500).json({ error: "Error saving order" });
     }
 });
+
 
 
 // ============================
